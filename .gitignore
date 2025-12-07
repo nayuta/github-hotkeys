@@ -28,3 +28,7 @@ yarn-error.log*
 # Temporary files
 *.tmp
 .cache/
+
+# Development files (keep private)
+CLAUDE.md
+TESTING.md
