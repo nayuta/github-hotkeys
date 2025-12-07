@@ -1,0 +1,24 @@
+/* GitHub Shortcuts V3 - Visual Feedback Styles */
+
+.github-shortcuts-focused {
+  background-color: #f6f8fa !important;
+  border-left: 3px solid #0969da !important;
+  padding-left: 8px !important;
+  transition: background-color 0.2s ease, border-left 0.2s ease;
+}
+
+.github-shortcuts-focused:hover {
+  background-color: #eaeef2 !important;
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .github-shortcuts-focused {
+    background-color: #161b22 !important;
+    border-left-color: #58a6ff !important;
+  }
+
+  .github-shortcuts-focused:hover {
+    background-color: #0d1117 !important;
+  }
+}

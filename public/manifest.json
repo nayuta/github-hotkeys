@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "GitHub Shortcuts V3",
+  "version": "1.0.0",
+  "description": "Vim-style keyboard shortcuts for GitHub",
+  "homepage_url": "https://github.com/yourusername/github-shortcuts-v3",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://github.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": []
+}
