@@ -9,9 +9,17 @@
     "preview": "vite preview",
     "type-check": "tsc --noEmit"
   },
-  "keywords": ["chrome-extension", "github", "keyboard-shortcuts", "vim"],
-  "author": "",
+  "keywords": ["chrome-extension", "github", "keyboard-shortcuts", "vim", "productivity"],
+  "author": "Nayuta Ishii",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nayuta/github-shortcuts-v3.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nayuta/github-shortcuts-v3/issues"
+  },
+  "homepage": "https://github.com/nayuta/github-shortcuts-v3",
   "devDependencies": {
     "@types/chrome": "^0.0.268",
     "@types/node": "^20.12.7",

@@ -3,7 +3,7 @@
   "name": "GitHub Shortcuts V3",
   "version": "1.0.0",
   "description": "Vim-style keyboard shortcuts for GitHub",
-  "homepage_url": "https://github.com/yourusername/github-shortcuts-v3",
+  "homepage_url": "https://github.com/nayuta/github-shortcuts-v3",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",

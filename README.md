@@ -1,5 +1,9 @@
 # GitHub Shortcuts V3
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/nayuta/github-shortcuts-v3)
+[![Chrome Extension](https://img.shields.io/badge/chrome-extension-brightgreen.svg)](https://github.com/nayuta/github-shortcuts-v3)
+
 Modern Chrome extension that adds vim-style keyboard shortcuts to GitHub, built with Manifest V3.
 
 ## Features
@@ -98,19 +102,36 @@ npm run build
 npm run type-check
 ```
 
-## Features
+## Key Features
 
-- ✅ Manifest V3 compliant (required by June 2025)
-- ✅ TypeScript with strict type checking
-- ✅ Fast Vite build system
-- ✅ Auto-scroll and visual highlighting
-- ✅ Input-aware (shortcuts disabled when typing)
-- ✅ Dark mode support
-- ✅ No background scripts (lightweight)
+- ✅ **Manifest V3 Compliant** - Future-proof (required by Chrome as of June 2025)
+- ✅ **TypeScript** - Strict type checking for reliability
+- ✅ **Fast Vite Build System** - Quick builds and development workflow
+- ✅ **Auto-Scroll & Visual Highlighting** - Smooth navigation with visual feedback
+- ✅ **Input-Aware** - Shortcuts automatically disabled when typing
+- ✅ **Dark Mode Support** - Adapts to GitHub's theme
+- ✅ **Lightweight** - No background scripts, minimal performance impact
+
+## Contributing
+
+Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, guidelines, and how to submit pull requests.
+
+### Quick Start for Contributors
+
+1. Fork and clone the repository
+2. Install dependencies: `npm install`
+3. Build the extension: `npm run build`
+4. Load `dist/` folder as unpacked extension in Chrome
+5. Make changes and test thoroughly
+6. Submit a pull request
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed information.
 
 ## License
 
-MIT
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+Copyright (c) 2025 Nayuta Ishii
 
 ## Credits
 
