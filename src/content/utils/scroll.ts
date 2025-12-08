@@ -2,6 +2,8 @@
  * Auto-scroll utilities for GitHub Hotkeys
  */
 
+import { getOffsetTop } from './dom';
+
 const SCROLL_MARGIN = 50; // pixels from top/bottom before scrolling
 
 /**
@@ -29,21 +31,6 @@ export function scrollIntoView(element: HTMLElement): void {
       behavior: 'smooth',
     });
   }
-}
-
-/**
- * Get element's offset from page top
- */
-function getOffsetTop(element: HTMLElement): number {
-  let offsetTop = 0;
-  let current: HTMLElement | null = element;
-
-  while (current) {
-    offsetTop += current.offsetTop;
-    current = current.offsetParent as HTMLElement | null;
-  }
-
-  return offsetTop;
 }
 
 /**
