@@ -1,6 +1,6 @@
 /**
  * Comments listener for issue and PR pages
- * Handles j/k navigation, reactions, and editing
+ * Handles reactions and editing
  */
 
 import { BaseListener } from './base';
@@ -54,14 +54,6 @@ export class CommentsListener extends BaseListener {
     }
 
     switch (event.key) {
-      case 'j':
-        this.navigateDown();
-        this.preventDefault(event);
-        break;
-      case 'k':
-        this.navigateUp();
-        this.preventDefault(event);
-        break;
       case 'n':
         this.jumpToNewComment();
         this.preventDefault(event);
@@ -80,24 +72,6 @@ export class CommentsListener extends BaseListener {
         this.preventDefault(event);
         break;
     }
-  }
-
-  private navigateDown(): void {
-    if (this.comments.length === 0) {
-      return;
-    }
-
-    const newIndex = Math.min(this.currentIndex + 1, this.comments.length - 1);
-    this.setFocus(newIndex);
-  }
-
-  private navigateUp(): void {
-    if (this.comments.length === 0) {
-      return;
-    }
-
-    const newIndex = Math.max(this.currentIndex - 1, 0);
-    this.setFocus(newIndex);
   }
 
   private setFocus(index: number): void {

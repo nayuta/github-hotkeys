@@ -6,8 +6,6 @@
 import { detectPageType, GitHubPageType, isGitHubPage } from './router';
 import { BaseListener } from './listeners/base';
 import { IssuesListener } from './listeners/issues';
-import { CommentsListener } from './listeners/comments';
-import { FilesListener } from './listeners/files';
 import { HomeListener } from './listeners/home';
 import { waitForDOMReady } from './utils/dom';
 
@@ -37,7 +35,7 @@ class GitHubShortcuts {
 
     // Remove old keyboard handler to prevent memory leak
     if (this.keyboardHandler) {
-      document.removeEventListener('keydown', this.keyboardHandler);
+      document.removeEventListener('keydown', this.keyboardHandler, { capture: true });
       this.keyboardHandler = null;
     }
 
@@ -55,13 +53,12 @@ class GitHubShortcuts {
         break;
       case GitHubPageType.ISSUE:
       case GitHubPageType.PULL:
-        this.currentListener = new CommentsListener();
-        break;
       case GitHubPageType.PULL_FILES:
-        this.currentListener = new FilesListener();
-        break;
+        // Disable extension on individual issue/PR pages
+        console.log('[GitHub Hotkeys] Individual issue/PR page detected, extension disabled');
+        return;
       default:
-        console.log('[GitHub Hotkeys] Unknown page type, no listener loaded');
+        // Silently skip pages we don't support (repo home, settings, etc.)
         return;
     }
 
@@ -86,28 +83,16 @@ class GitHubShortcuts {
         'div[class*="feed-item"]',
       ],
       [GitHubPageType.ISSUES]: [
-        'div[data-id]',
-        'div.Box-row',
-        'div[id^="issue_"]',
+        '.Box-row.js-navigation-item',
+        '.js-navigation-container',
       ],
       [GitHubPageType.PULLS]: [
-        'div[data-id]',
-        'div.Box-row',
-        'div[id^="pull_request_"]',
+        '.Box-row.js-navigation-item',
+        '.js-navigation-container',
       ],
-      [GitHubPageType.ISSUE]: [
-        'div.timeline-comment',
-        '.js-discussion',
-      ],
-      [GitHubPageType.PULL]: [
-        'div.timeline-comment',
-        '.js-discussion',
-      ],
-      [GitHubPageType.PULL_FILES]: [
-        'div[data-tagsearch-path]',
-        'div.file',
-        'div[id^="diff-"]',
-      ],
+      [GitHubPageType.ISSUE]: [],
+      [GitHubPageType.PULL]: [],
+      [GitHubPageType.PULL_FILES]: [],
       [GitHubPageType.UNKNOWN]: [],
     };
 
@@ -129,21 +114,55 @@ class GitHubShortcuts {
         this.currentListener.handleKeydown(event);
       }
     };
-    document.addEventListener('keydown', this.keyboardHandler);
+    document.addEventListener('keydown', this.keyboardHandler, { capture: true });
   }
 
   private setupNavigationListener(): void {
+    console.log('[GitHub Hotkeys] Setting up navigation listeners');
+
     // Listen for navigation events (SPA navigation)
     window.addEventListener('popstate', () => {
-      console.log('[GitHub Hotkeys] Navigation detected, reinitializing...');
+      console.log('[GitHub Hotkeys] POPSTATE event detected, reinitializing...');
       this.init();
     });
 
     // Also listen for GitHub's pjax navigation
     document.addEventListener('pjax:end', () => {
-      console.log('[GitHub Hotkeys] PJAX navigation detected, reinitializing...');
+      console.log('[GitHub Hotkeys] PJAX:END event detected, reinitializing...');
       this.init();
     });
+
+    // GitHub might be using turbo navigation now
+    document.addEventListener('turbo:load', () => {
+      console.log('[GitHub Hotkeys] TURBO:LOAD event detected, reinitializing...');
+      this.init();
+    });
+
+    // Also listen for soft-nav (GitHub's modern navigation)
+    document.addEventListener('soft-nav:end', () => {
+      console.log('[GitHub Hotkeys] SOFT-NAV:END event detected, reinitializing...');
+      this.init();
+    });
+
+    // Catch-all: Monitor URL changes with MutationObserver as fallback
+    let lastUrl = location.href;
+    let debounceTimer: number | null = null;
+
+    new MutationObserver(() => {
+      const url = location.href;
+      if (url !== lastUrl) {
+        console.log('[GitHub Hotkeys] URL changed detected! Old:', lastUrl, 'New:', url);
+        lastUrl = url;
+
+        // Debounce to prevent multiple rapid reinitializations
+        if (debounceTimer) {
+          clearTimeout(debounceTimer);
+        }
+        debounceTimer = window.setTimeout(() => {
+          this.init();
+        }, 100);
+      }
+    }).observe(document, { subtree: true, childList: true });
   }
 }
 
