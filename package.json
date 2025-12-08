@@ -1,5 +1,5 @@
 {
-  "name": "github-shortcuts-v3",
+  "name": "github-hotkeys",
   "version": "1.0.0",
   "description": "Keyboard shortcuts for GitHub with Manifest V3",
   "type": "module",
@@ -9,17 +9,17 @@
     "preview": "vite preview",
     "type-check": "tsc --noEmit"
   },
-  "keywords": ["chrome-extension", "github", "keyboard-shortcuts", "vim", "productivity"],
+  "keywords": ["chrome-extension", "github", "keyboard-shortcuts", "hotkeys", "productivity"],
   "author": "Nayuta Ishii",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nayuta/github-shortcuts-v3.git"
+    "url": "https://github.com/nayuta/github-hotkeys.git"
   },
   "bugs": {
-    "url": "https://github.com/nayuta/github-shortcuts-v3/issues"
+    "url": "https://github.com/nayuta/github-hotkeys/issues"
   },
-  "homepage": "https://github.com/nayuta/github-shortcuts-v3",
+  "homepage": "https://github.com/nayuta/github-hotkeys",
   "devDependencies": {
     "@types/chrome": "^0.0.268",
     "@types/node": "^20.12.7",

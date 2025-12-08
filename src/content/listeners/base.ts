@@ -1,5 +1,5 @@
 /**
- * Abstract base listener class for GitHub Shortcuts V3
+ * Abstract base listener class for GitHub Hotkeys
  * All page-specific listeners extend this class
  */
 

@@ -1,5 +1,5 @@
 /**
- * GitHub Shortcuts V3 - Main Entry Point
+ * GitHub Hotkeys - Main Entry Point
  * Modern Chrome extension with Manifest V3
  */
 
@@ -17,7 +17,7 @@ class GitHubShortcuts {
 
   constructor() {
     if (!isGitHubPage()) {
-      console.log('[GitHub Shortcuts V3] Not on GitHub, extension disabled');
+      console.log('[GitHub Hotkeys] Not on GitHub, extension disabled');
       return;
     }
 
@@ -27,7 +27,7 @@ class GitHubShortcuts {
 
   private async init(): Promise<void> {
     const pageType = detectPageType();
-    console.log('[GitHub Shortcuts V3] Page type:', pageType);
+    console.log('[GitHub Hotkeys] Page type:', pageType);
 
     // Clean up previous listener
     if (this.currentListener) {
@@ -61,7 +61,7 @@ class GitHubShortcuts {
         this.currentListener = new FilesListener();
         break;
       default:
-        console.log('[GitHub Shortcuts V3] Unknown page type, no listener loaded');
+        console.log('[GitHub Hotkeys] Unknown page type, no listener loaded');
         return;
     }
 
@@ -71,7 +71,7 @@ class GitHubShortcuts {
     // Set up keyboard event handler
     this.setupKeyboardHandler();
 
-    console.log('[GitHub Shortcuts V3] Initialized successfully');
+    console.log('[GitHub Hotkeys] Initialized successfully');
   }
 
   /**
@@ -135,13 +135,13 @@ class GitHubShortcuts {
   private setupNavigationListener(): void {
     // Listen for navigation events (SPA navigation)
     window.addEventListener('popstate', () => {
-      console.log('[GitHub Shortcuts V3] Navigation detected, reinitializing...');
+      console.log('[GitHub Hotkeys] Navigation detected, reinitializing...');
       this.init();
     });
 
     // Also listen for GitHub's pjax navigation
     document.addEventListener('pjax:end', () => {
-      console.log('[GitHub Shortcuts V3] PJAX navigation detected, reinitializing...');
+      console.log('[GitHub Hotkeys] PJAX navigation detected, reinitializing...');
       this.init();
     });
   }

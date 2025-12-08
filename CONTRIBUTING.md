@@ -1,6 +1,6 @@
-# Contributing to GitHub Shortcuts V3
+# Contributing to GitHub Hotkeys
 
-Thank you for your interest in contributing to GitHub Shortcuts V3! This guide will help you get started.
+Thank you for your interest in contributing to GitHub Hotkeys! This guide will help you get started.
 
 ## Development Setup
 
@@ -14,8 +14,8 @@ Thank you for your interest in contributing to GitHub Shortcuts V3! This guide w
 
 1. **Fork and clone the repository:**
    ```bash
-   git clone https://github.com/yourusername/github-shortcuts-v3.git
-   cd github-shortcuts-v3
+   git clone https://github.com/yourusername/github-hotkeys.git
+   cd github-hotkeys
    ```
 
 2. **Install dependencies:**
@@ -216,4 +216,4 @@ If you have questions about contributing, feel free to:
 - Check existing issues and PRs
 - Review the README.md and CLAUDE.md documentation
 
-Thank you for contributing to GitHub Shortcuts V3!
+Thank you for contributing to GitHub Hotkeys!

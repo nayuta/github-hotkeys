@@ -1,5 +1,5 @@
 /**
- * DOM utility functions for GitHub Shortcuts V3
+ * DOM utility functions for GitHub Hotkeys
  */
 
 /**

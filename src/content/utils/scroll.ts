@@ -1,5 +1,5 @@
 /**
- * Auto-scroll utilities for GitHub Shortcuts V3
+ * Auto-scroll utilities for GitHub Hotkeys
  */
 
 const SCROLL_MARGIN = 50; // pixels from top/bottom before scrolling

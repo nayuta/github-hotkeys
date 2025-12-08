@@ -1,5 +1,5 @@
 /**
- * Page router for GitHub Shortcuts V3
+ * Page router for GitHub Hotkeys
  * Detects current GitHub page type based on URL
  */
 

@@ -1,5 +1,5 @@
 /**
- * Visual highlight utilities for GitHub Shortcuts V3
+ * Visual highlight utilities for GitHub Hotkeys
  */
 const HIGHLIGHT_CLASS = 'github-shortcuts-focused';
 /**

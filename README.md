@@ -1,10 +1,10 @@
-# GitHub Shortcuts V3
+# GitHub Hotkeys
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/nayuta/github-shortcuts-v3)
-[![Chrome Extension](https://img.shields.io/badge/chrome-extension-brightgreen.svg)](https://github.com/nayuta/github-shortcuts-v3)
+[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/nayuta/github-hotkeys)
+[![Chrome Extension](https://img.shields.io/badge/chrome-extension-brightgreen.svg)](https://github.com/nayuta/github-hotkeys)
 
-Modern Chrome extension that adds vim-style keyboard shortcuts to GitHub, built with Manifest V3.
+Modern Chrome extension that adds keyboard shortcuts to GitHub, built with Manifest V3.
 
 ## Features
 
