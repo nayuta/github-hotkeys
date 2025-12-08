@@ -11,6 +11,7 @@ import { moveHighlight, unhighlightAll } from '../utils/highlight';
 export class CommentsListener extends BaseListener {
   private comments: HTMLElement[] = [];
   private currentIndex: number = -1;
+  private observer: MutationObserver | null = null;
 
   init(): void {
     this.loadComments();
@@ -36,11 +37,12 @@ export class CommentsListener extends BaseListener {
       return;
     }
 
-    const observer = new MutationObserver(() => {
+    // Store observer reference for cleanup
+    this.observer = new MutationObserver(() => {
       this.loadComments();
     });
 
-    observer.observe(timeline, {
+    this.observer.observe(timeline, {
       childList: true,
       subtree: true,
     });
@@ -167,5 +169,11 @@ export class CommentsListener extends BaseListener {
   destroy(): void {
     super.destroy();
     unhighlightAll();
+
+    // Disconnect MutationObserver to prevent memory leak
+    if (this.observer) {
+      this.observer.disconnect();
+      this.observer = null;
+    }
   }
 }
