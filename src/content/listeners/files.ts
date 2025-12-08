@@ -1,6 +1,6 @@
 /**
  * File diff listener for PR Files tab
- * Handles j/k navigation and expand/collapse
+ * Handles expand/collapse
  */
 
 import { BaseListener } from './base';
@@ -33,37 +33,11 @@ export class FilesListener extends BaseListener {
     }
 
     switch (event.key) {
-      case 'j':
-        this.navigateDown();
-        this.preventDefault(event);
-        break;
-      case 'k':
-        this.navigateUp();
-        this.preventDefault(event);
-        break;
       case ' ':
         this.toggleCurrent();
         this.preventDefault(event);
         break;
     }
-  }
-
-  private navigateDown(): void {
-    if (this.files.length === 0) {
-      return;
-    }
-
-    const newIndex = Math.min(this.currentIndex + 1, this.files.length - 1);
-    this.setFocus(newIndex);
-  }
-
-  private navigateUp(): void {
-    if (this.files.length === 0) {
-      return;
-    }
-
-    const newIndex = Math.max(this.currentIndex - 1, 0);
-    this.setFocus(newIndex);
   }
 
   private setFocus(index: number): void {
