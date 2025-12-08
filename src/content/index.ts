@@ -9,9 +9,11 @@ import { IssuesListener } from './listeners/issues';
 import { CommentsListener } from './listeners/comments';
 import { FilesListener } from './listeners/files';
 import { HomeListener } from './listeners/home';
+import { waitForDOMReady } from './utils/dom';
 
 class GitHubShortcuts {
   private currentListener: BaseListener | null = null;
+  private keyboardHandler: ((event: KeyboardEvent) => void) | null = null;
 
   constructor() {
     if (!isGitHubPage()) {
@@ -23,7 +25,7 @@ class GitHubShortcuts {
     this.setupNavigationListener();
   }
 
-  private init(): void {
+  private async init(): Promise<void> {
     const pageType = detectPageType();
     console.log('[GitHub Shortcuts V3] Page type:', pageType);
 
@@ -32,6 +34,15 @@ class GitHubShortcuts {
       this.currentListener.destroy();
       this.currentListener = null;
     }
+
+    // Remove old keyboard handler to prevent memory leak
+    if (this.keyboardHandler) {
+      document.removeEventListener('keydown', this.keyboardHandler);
+      this.keyboardHandler = null;
+    }
+
+    // Wait for DOM to be ready based on page type
+    await this.waitForPageReady(pageType);
 
     // Create appropriate listener based on page type
     switch (pageType) {
@@ -63,12 +74,62 @@ class GitHubShortcuts {
     console.log('[GitHub Shortcuts V3] Initialized successfully');
   }
 
+  /**
+   * Wait for page-specific DOM elements to be ready
+   * Prevents race conditions during SPA navigation
+   */
+  private async waitForPageReady(pageType: GitHubPageType): Promise<void> {
+    const selectors: Record<GitHubPageType, string[]> = {
+      [GitHubPageType.HOME]: [
+        'div[data-hovercard-type]',
+        'div.news',
+        'div[class*="feed-item"]',
+      ],
+      [GitHubPageType.ISSUES]: [
+        'div[data-id]',
+        'div.Box-row',
+        'div[id^="issue_"]',
+      ],
+      [GitHubPageType.PULLS]: [
+        'div[data-id]',
+        'div.Box-row',
+        'div[id^="pull_request_"]',
+      ],
+      [GitHubPageType.ISSUE]: [
+        'div.timeline-comment',
+        '.js-discussion',
+      ],
+      [GitHubPageType.PULL]: [
+        'div.timeline-comment',
+        '.js-discussion',
+      ],
+      [GitHubPageType.PULL_FILES]: [
+        'div[data-tagsearch-path]',
+        'div.file',
+        'div[id^="diff-"]',
+      ],
+      [GitHubPageType.UNKNOWN]: [],
+    };
+
+    const pageSelectors = selectors[pageType] || [];
+
+    if (pageSelectors.length > 0) {
+      try {
+        await waitForDOMReady(pageSelectors, 3000);
+      } catch (error) {
+        console.warn('[GitHub Shortcuts V3] DOM readiness check timed out, proceeding anyway');
+      }
+    }
+  }
+
   private setupKeyboardHandler(): void {
-    document.addEventListener('keydown', (event: KeyboardEvent) => {
+    // Store handler reference for cleanup
+    this.keyboardHandler = (event: KeyboardEvent) => {
       if (this.currentListener) {
         this.currentListener.handleKeydown(event);
       }
-    });
+    };
+    document.addEventListener('keydown', this.keyboardHandler);
   }
 
   private setupNavigationListener(): void {

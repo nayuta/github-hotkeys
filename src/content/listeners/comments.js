@@ -11,6 +11,7 @@ export class CommentsListener extends BaseListener {
         super(...arguments);
         this.comments = [];
         this.currentIndex = -1;
+        this.observer = null;
     }
     init() {
         this.loadComments();
@@ -30,10 +31,11 @@ export class CommentsListener extends BaseListener {
         if (!timeline) {
             return;
         }
-        const observer = new MutationObserver(() => {
+        // Store observer reference for cleanup
+        this.observer = new MutationObserver(() => {
             this.loadComments();
         });
-        observer.observe(timeline, {
+        this.observer.observe(timeline, {
             childList: true,
             subtree: true,
         });
@@ -136,5 +138,10 @@ export class CommentsListener extends BaseListener {
     destroy() {
         super.destroy();
         unhighlightAll();
+        // Disconnect MutationObserver to prevent memory leak
+        if (this.observer) {
+            this.observer.disconnect();
+            this.observer = null;
+        }
     }
 }
