@@ -1,6 +1,7 @@
 /**
  * Auto-scroll utilities for GitHub Hotkeys
  */
+import { getOffsetTop } from './dom';
 const SCROLL_MARGIN = 50; // pixels from top/bottom before scrolling
 /**
  * Scroll element into view with margin
@@ -25,18 +26,6 @@ export function scrollIntoView(element) {
             behavior: 'smooth',
         });
     }
-}
-/**
- * Get element's offset from page top
- */
-function getOffsetTop(element) {
-    let offsetTop = 0;
-    let current = element;
-    while (current) {
-        offsetTop += current.offsetTop;
-        current = current.offsetParent;
-    }
-    return offsetTop;
 }
 /**
  * Scroll to element immediately (no smooth animation)
