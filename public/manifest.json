@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "description": "Keyboard shortcuts for GitHub",
   "homepage_url": "https://github.com/nayuta/github-hotkeys",
+  "minimum_chrome_version": "88",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -17,5 +18,8 @@
       "run_at": "document_idle"
     }
   ],
-  "permissions": []
+  "permissions": [],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
 }
