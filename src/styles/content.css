@@ -1,24 +1,51 @@
 /* GitHub Hotkeys - Visual Feedback Styles */
+/* Issue #14 fix: Use higher specificity instead of !important */
 
-.github-shortcuts-focused {
-  background-color: #f6f8fa !important;
-  border-left: 3px solid #0969da !important;
-  padding-left: 8px !important;
+/* Light mode styles - higher specificity to override GitHub's styles */
+body.logged-in .github-shortcuts-focused,
+body .github-shortcuts-focused {
+  background-color: #f6f8fa;
+  border-left: 3px solid #0969da;
+  padding-left: 8px;
   transition: background-color 0.2s ease, border-left 0.2s ease;
 }
 
-.github-shortcuts-focused:hover {
-  background-color: #eaeef2 !important;
+body.logged-in .github-shortcuts-focused:hover,
+body .github-shortcuts-focused:hover {
+  background-color: #eaeef2;
 }
 
-/* Dark mode support */
+/* Dark mode support with higher specificity */
 @media (prefers-color-scheme: dark) {
-  .github-shortcuts-focused {
-    background-color: #161b22 !important;
-    border-left-color: #58a6ff !important;
+  body[data-color-mode="dark"] .github-shortcuts-focused,
+  body .github-shortcuts-focused {
+    background-color: #161b22;
+    border-left-color: #58a6ff;
   }
 
-  .github-shortcuts-focused:hover {
-    background-color: #0d1117 !important;
+  body[data-color-mode="dark"] .github-shortcuts-focused:hover,
+  body .github-shortcuts-focused:hover {
+    background-color: #0d1117;
   }
+}
+
+/* Issue #12 fix: Accessibility - announce focus changes to screen readers */
+.github-shortcuts-focused::before {
+  content: '';
+  position: absolute;
+  left: -9999px;
+}
+
+/* Ensure focus is visible for keyboard navigation */
+.github-shortcuts-focused {
+  position: relative;
+}
+
+/* Add aria-live region for screen reader announcements (handled in JS) */
+#github-hotkeys-announcer {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }

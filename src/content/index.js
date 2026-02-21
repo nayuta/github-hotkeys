@@ -3,15 +3,22 @@
  * Modern Chrome extension with Manifest V3
  */
 import { detectPageType, GitHubPageType, isGitHubPage } from './router';
-import { IssuesListener } from './listeners/issues';
-import { HomeListener } from './listeners/home';
+import { createListener } from './listeners/factory';
 import { waitForDOMReady } from './utils/dom';
+import { logger } from './utils/logger';
+import { clearFocusState } from './utils/storage';
 class GitHubShortcuts {
     constructor() {
         this.currentListener = null;
         this.keyboardHandler = null;
+        // Issue #1 fix: Store URL observer reference for cleanup
+        this.urlObserver = null;
+        // Issue #4 fix: Store debounce timer as instance variable for cleanup
+        this.debounceTimer = null;
+        // Issue #6 fix: Single debounced reinit function to prevent duplicate calls
+        this.debouncedReinit = null;
         if (!isGitHubPage()) {
-            console.log('[GitHub Hotkeys] Not on GitHub, extension disabled');
+            logger.info('Main', 'Not on GitHub, extension disabled');
             return;
         }
         this.init();
@@ -19,7 +26,7 @@ class GitHubShortcuts {
     }
     async init() {
         const pageType = detectPageType();
-        console.log('[GitHub Hotkeys] Page type:', pageType);
+        logger.info('Main', 'Page type:', GitHubPageType[pageType]);
         // Clean up previous listener
         if (this.currentListener) {
             this.currentListener.destroy();
@@ -31,50 +38,40 @@ class GitHubShortcuts {
             this.keyboardHandler = null;
         }
         // Wait for DOM to be ready based on page type
+        // Issue #2 fix: Update selectors to match actual listener selectors
         await this.waitForPageReady(pageType);
-        // Create appropriate listener based on page type
-        switch (pageType) {
-            case GitHubPageType.HOME:
-                this.currentListener = new HomeListener();
-                break;
-            case GitHubPageType.ISSUES:
-            case GitHubPageType.PULLS:
-                this.currentListener = new IssuesListener();
-                break;
-            case GitHubPageType.ISSUE:
-            case GitHubPageType.PULL:
-            case GitHubPageType.PULL_FILES:
-                // Disable extension on individual issue/PR pages
-                console.log('[GitHub Hotkeys] Individual issue/PR page detected, extension disabled');
-                return;
-            default:
-                // Silently skip pages we don't support (repo home, settings, etc.)
-                return;
+        // Issue #20 fix: Use factory pattern for cleaner initialization
+        this.currentListener = createListener(pageType);
+        // If no listener created (unsupported page type), return early
+        if (!this.currentListener) {
+            return;
         }
         // Initialize the listener
         this.currentListener.init();
         // Set up keyboard event handler
         this.setupKeyboardHandler();
-        console.log('[GitHub Hotkeys] Initialized successfully');
+        logger.info('Main', 'Initialized successfully');
     }
     /**
      * Wait for page-specific DOM elements to be ready
      * Prevents race conditions during SPA navigation
+     * Issue #2 fix: Match selectors to actual listener selectors
      */
     async waitForPageReady(pageType) {
         const selectors = {
-            [GitHubPageType.HOME]: [
-                'div[data-hovercard-type]',
-                'div.news',
-                'div[class*="feed-item"]',
-            ],
+            [GitHubPageType.HOME]: ['div[data-hovercard-type]', 'div.news', 'div[class*="feed-item"]'],
+            // Issue #2 fix: Updated selectors to match IssuesListener
             [GitHubPageType.ISSUES]: [
-                '.Box-row.js-navigation-item',
-                '.js-navigation-container',
+                'div[data-id]',
+                'div.Box-row',
+                'div[id^="issue_"]',
+                'div[id^="pull_request_"]',
             ],
             [GitHubPageType.PULLS]: [
-                '.Box-row.js-navigation-item',
-                '.js-navigation-container',
+                'div[data-id]',
+                'div.Box-row',
+                'div[id^="issue_"]',
+                'div[id^="pull_request_"]',
             ],
             [GitHubPageType.ISSUE]: [],
             [GitHubPageType.PULL]: [],
@@ -86,59 +83,98 @@ class GitHubShortcuts {
             try {
                 await waitForDOMReady(pageSelectors, 3000);
             }
-            catch (error) {
-                console.warn('[GitHub Shortcuts V3] DOM readiness check timed out, proceeding anyway');
+            catch (_error) {
+                logger.warn('Main', 'DOM readiness check timed out, proceeding anyway');
             }
         }
     }
+    /**
+     * Setup keyboard event handler
+     * Issue #3 fix: Add error boundary to prevent one listener error from crashing extension
+     */
     setupKeyboardHandler() {
         // Store handler reference for cleanup
         this.keyboardHandler = (event) => {
-            if (this.currentListener) {
-                this.currentListener.handleKeydown(event);
+            try {
+                if (this.currentListener) {
+                    this.currentListener.handleKeydown(event);
+                }
+            }
+            catch (_error) {
+                logger.error('Main', 'Keyboard handler error:', _error);
+                // Don't rethrow - prevent extension crash
             }
         };
         document.addEventListener('keydown', this.keyboardHandler, { capture: true });
     }
+    /**
+     * Setup navigation listeners for SPA navigation
+     * Issue #6 fix: Debounce at event handler level to prevent duplicate reinit
+     */
     setupNavigationListener() {
-        console.log('[GitHub Hotkeys] Setting up navigation listeners');
+        logger.info('Main', 'Setting up navigation listeners');
+        // Issue #6 fix: Create single debounced reinit function
+        this.debouncedReinit = () => {
+            if (this.debounceTimer) {
+                clearTimeout(this.debounceTimer);
+            }
+            this.debounceTimer = window.setTimeout(() => {
+                logger.info('Main', 'Reinitializing after navigation');
+                this.init();
+            }, 100);
+        };
         // Listen for navigation events (SPA navigation)
-        window.addEventListener('popstate', () => {
-            console.log('[GitHub Hotkeys] POPSTATE event detected, reinitializing...');
-            this.init();
-        });
-        // Also listen for GitHub's pjax navigation
-        document.addEventListener('pjax:end', () => {
-            console.log('[GitHub Hotkeys] PJAX:END event detected, reinitializing...');
-            this.init();
-        });
-        // GitHub might be using turbo navigation now
-        document.addEventListener('turbo:load', () => {
-            console.log('[GitHub Hotkeys] TURBO:LOAD event detected, reinitializing...');
-            this.init();
-        });
-        // Also listen for soft-nav (GitHub's modern navigation)
-        document.addEventListener('soft-nav:end', () => {
-            console.log('[GitHub Hotkeys] SOFT-NAV:END event detected, reinitializing...');
-            this.init();
-        });
+        // All events use the same debounced function to prevent duplicates
+        window.addEventListener('popstate', this.debouncedReinit);
+        document.addEventListener('pjax:end', this.debouncedReinit);
+        document.addEventListener('turbo:load', this.debouncedReinit);
+        document.addEventListener('soft-nav:end', this.debouncedReinit);
         // Catch-all: Monitor URL changes with MutationObserver as fallback
         let lastUrl = location.href;
-        let debounceTimer = null;
-        new MutationObserver(() => {
+        // Issue #1 fix: Store observer reference for cleanup
+        this.urlObserver = new MutationObserver(() => {
             const url = location.href;
             if (url !== lastUrl) {
-                console.log('[GitHub Hotkeys] URL changed detected! Old:', lastUrl, 'New:', url);
+                logger.debug('Main', 'URL changed:', lastUrl, '->', url);
                 lastUrl = url;
-                // Debounce to prevent multiple rapid reinitializations
-                if (debounceTimer) {
-                    clearTimeout(debounceTimer);
+                // Clear focus state on navigation
+                clearFocusState();
+                // Use debounced reinit
+                if (this.debouncedReinit) {
+                    this.debouncedReinit();
                 }
-                debounceTimer = window.setTimeout(() => {
-                    this.init();
-                }, 100);
             }
-        }).observe(document, { subtree: true, childList: true });
+        });
+        this.urlObserver.observe(document, { subtree: true, childList: true });
+    }
+    /**
+     * Cleanup method to prevent memory leaks
+     * Issue #1, #4 fix: Disconnect observers and clear timers
+     */
+    destroy() {
+        logger.info('Main', 'Destroying GitHubShortcuts instance');
+        // Cleanup current listener
+        if (this.currentListener) {
+            this.currentListener.destroy();
+            this.currentListener = null;
+        }
+        // Remove keyboard handler
+        if (this.keyboardHandler) {
+            document.removeEventListener('keydown', this.keyboardHandler, { capture: true });
+            this.keyboardHandler = null;
+        }
+        // Issue #1 fix: Disconnect URL observer
+        if (this.urlObserver) {
+            this.urlObserver.disconnect();
+            this.urlObserver = null;
+        }
+        // Issue #4 fix: Clear debounce timer
+        if (this.debounceTimer) {
+            clearTimeout(this.debounceTimer);
+            this.debounceTimer = null;
+        }
+        // Clear focus state
+        clearFocusState();
     }
 }
 // Initialize when DOM is ready
